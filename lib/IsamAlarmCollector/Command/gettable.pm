@@ -14,7 +14,8 @@ has usage       => <<"EOF";
 usage: $0 gettable --community=x <host> <table>
 
   Tables:
-    asamCurrentAlarmTable
+    asamActiveAlarmTable
+    asamAlarmTable
 
   --community=my_fancy_community
 
@@ -31,28 +32,16 @@ has log => sub ($self) {
 sub run ($self,@args) {
     GetOptionsFromArray \@args, \%opt,qw(community=s) or exit 1;
     my ($host,$table) = @args;
+    die $self->usage unless $table;
     for ($table) {
-        /^alarmChanges$/ && do {
+        /^asamActiveAlarmTable$/ && do {
             my $snmp = IsamAlarmCollector::Model::SNMP->new(
                 app => $self->app,
                 host => $host,
                 community => $opt{community}
             );
-            $snmp->get_alarm_changes_p()->then(sub ($alarms) {
-                print dumper $alarms;
-            })->catch(sub ($err) {
-                $self->log->error($err);
-            })->wait;
-            next;
-        };
-        /^asamCurrentAlarmTable$/ && do {
-            my $snmp = IsamAlarmCollector::Model::SNMP->new(
-                app => $self->app,
-                host => $host,
-                community => $opt{community}
-            );
-            $snmp->get_current_alarm_table_p()->then(sub ($data) {
-                print $snmp->format_current_alarm_table($data);
+            $snmp->get_active_alarm_table_p()->then(sub ($data) {
+                print $snmp->format_active_alarm_table($data);
             })->catch(sub ($err) {
                 print "ERROR: $err";
             })->wait;

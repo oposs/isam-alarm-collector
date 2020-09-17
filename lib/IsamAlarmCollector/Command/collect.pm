@@ -7,18 +7,22 @@ use Mojo::Util qw(dumper);
 use Mojo::JSON qw(encode_json);
 
 use IsamAlarmCollector::Server::TrapListener;
+use IsamAlarmCollector::Server::CheckMk;
 use IsamAlarmCollector::Model::MIB;
 use IsamAlarmCollector::Model::SNMP;
+
 has description => "ISAM Alarm Collector\n";
 has usage       => <<"EOF";
 usage: $0 collect [option]
 
-  --port=i
+  --trapPort=3893
+  --listen=http://*:9983
 
 EOF
 
 my %opt = (
-    port => 162,
+    trapPort => 162,
+    listen => 'http://*:6559',
 );
 
 has log => sub ($self) {
@@ -30,35 +34,20 @@ has mib => sub ($self) {
 };
 
 sub run ($self,@args) {
-    GetOptionsFromArray \@args, \%opt,qw(port=i) or exit 1;
+    GetOptionsFromArray \@args, \%opt,qw(trapPort=i listen=s) or exit 1;
+    say "ISAM Alarm Collector Gateway";
+    say "* starting SNMP Trap collector on port $opt{trapPort}";
+    say "* waiting for check_mk queries on $opt{listen}";
+
     #say $self->mib->convert_oid('1.3.6.1.4.1.637.61.1');
     #exit 0;
-    my $tl = IsamAlarmCollector::Server::TrapListener->new(
-        port => $opt{port}
+    my $srv = IsamAlarmCollector::Server::CheckMk->new(
+        listen => $opt{listen}, app=>$self->app,
+        tl => IsamAlarmCollector::Server::TrapListener->new(
+           port => $opt{trapPort}, app=>$self->app,
+        ),
     );
-    $tl->on(trap => async sub ($tl,$data) {
-        my $trap = $data->{payload}{pdu_type}{snmpv2_trap};
-        my $snmpTrapOID = $trap->{varbindlist}[1]{value}{oid};
-        my $srcAddress = $data->{srcAddress};
-        my $community = $data->{payload}{community};
-        $self->log->debug("tarp $snmpTrapOID from $srcAddress");
-        for ($snmpTrapOID){
-            /^.*$/ && do {
-                my $snmp = IsamAlarmCollector::Model::SNMP->new(
-                    app => $self->app,
-                    host => $srcAddress,
-                    community => $community
-                );
-                $snmp->get_alarm_changes_p()->then(sub ($alarms) {
-                    print dumper $alarms;
-                })->catch(sub ($err) {
-                    $self->log->error($err);
-                });
-            };
-        }
-        $self->mib->oid_convert($data);        
-    });
-    $self->log->info("Starting UDP Collector on port $opt{port}");
+    $srv->start;
     Mojo::IOLoop->start unless Mojo::IOLoop->is_running;
 }
 

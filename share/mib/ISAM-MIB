@@ -1,0 +1,400 @@
+-- this is an SMIv2 description
+
+ISAM-MIB DEFINITIONS ::= BEGIN
+
+-- ===========================================================================
+--  This specification is published by Nokia under Non-Disclosure
+--  Agreement(s) (NDA) with specific parties and has to be considered as
+--  Confidential Information as defined in such NDA.
+--  Nokia reserves the right to revise this document for any reason,
+--  including but not limited to conformity with standards promulgated by
+--  various agencies, utilisation of advances in the state of the technical
+--  areas, or the reflection of changes in the design of any equipment,
+--  techniques, or procedures described or referred to herein.
+--  The product specifications and other technical or performance information
+--  contained herein are subject to change without notice.
+--  Updates of this document will be issued under the above NDA's.
+--  Nokia makes no representation or warranty, expressed or implied,
+--  with respect to the sufficiency, accuracy, or utility of any information
+--  or opinion contained herein. Nokia expressly advises that any use
+--  of for any purpose or reliance upon this technical reference is at the
+--  risk of the user and that Nokia shall not be liable for any
+--  damage or injury incurred by any person arising out of the sufficiency,
+--  accuracy, or utility of any information or opinion contained herein.
+--  This document is not to be construed as a suggestion to any manufacturer
+--  to modify or change any of its products, nor does this document represent
+--  any commitment by Nokia to sell or purchase any product.
+--  Nothing contained herein shall be construed as conferring by implication,
+--  estoppel, or otherwise any license or right under any patent, whether or
+--  not the use of any information herein necessarily employs an invention of
+--  any existing or later issued patent.
+--  Nokia reserves the right not to offer any or all of these
+--  products and to withdraw any or all of them at any future time.
+--  Copyright (C) 2004 Nokia. All Rights Reserved.
+-- ===========================================================================
+
+   IMPORTS
+-- SMIv1
+--	OBJECT-TYPE
+--		FROM RFC-1212
+
+--	enterprises, Counter, Gauge, TimeTicks
+--		FROM RFC1155-SMI
+
+-- SMIv2
+	MODULE-IDENTITY, OBJECT-TYPE, NOTIFICATION-TYPE,
+	enterprises, Counter32, Integer32, Gauge32
+		FROM SNMPv2-SMI
+
+	OBJECT-GROUP
+		FROM SNMPv2-CONF
+
+--	TimeStamp, DisplayString, TEXTUAL-CONVENTION
+--		FROM SNMPv2-TC
+   ;
+
+--the following MODULE-IDENTITY is mandatory for SMIv2
+minimal MODULE-IDENTITY
+	LAST-UPDATED	"202004031000Z"
+	ORGANIZATION	"Nokia"
+	CONTACT-INFO	"Joerg.Straube@nokia.com"
+	DESCRIPTION	"minimal version"
+	REVISION	"202004031000Z"
+	DESCRIPTION	"added to avoid error RFC1450"
+
+   ::= { asam 0 }
+ 
+   nokia		OBJECT IDENTIFIER ::= { enterprises 637 }
+   fn			OBJECT IDENTIFIER ::= { nokia 61 }
+   asam			OBJECT IDENTIFIER ::= { fn 1 }
+   asamAlarmMIB		OBJECT IDENTIFIER ::= { asam 3 }
+   asamItfMIB		OBJECT IDENTIFIER ::= { asam 6 }
+   asamSystemMIB	OBJECT IDENTIFIER ::= { asam 9 }
+   asamTransactionMIB	OBJECT IDENTIFIER ::= { asam 11 }
+   asamEquipmentMIB	OBJECT IDENTIFIER ::= { asam 23 }
+   apon			OBJECT IDENTIFIER ::= { asam 35 }
+
+objGroup OBJECT-GROUP
+   OBJECTS {
+	asamNumberOfTotalChanges,
+	asamNumberOfIndeterminateChanges,
+	asamNumberOfWarningChanges,
+	asamNumberOfMinorChanges,
+	asamNumberOfMajorChanges,
+	asamNumberOfCriticalChanges,
+	asamPhyItfNumberChangeOccurred,
+	asamCraftLoginStatus,
+	asamNumberOfSets,
+	eqptHwNumberOfChanges,
+	eqptProtNumberOfChanges,
+	eqptRestartNumberOfChanges,
+	eqptPortMappingGlobalChangeCounter,
+	ng2MobilityOntActChanPairChangeLogLastIndex
+   }
+   STATUS current
+   DESCRIPTION "declaration to make smilint happy"
+   ::= { nokia 777 }
+
+
+
+
+-- ASAM-ALARMS-MIB (asam 3)
+
+asamNumberOfTotalChanges OBJECT-TYPE
+   SYNTAX Counter32
+   MAX-ACCESS read-only
+   STATUS current
+   DESCRIPTION
+      "This counter represents the total number of changes of all
+      alarms since startup. It is equivalent to asamNumberofAlarmChanges
+      level presently.
+      NOKIA NOTE:
+      ACCESS	:  NA		USAGE		:  NA
+      PERSIST	:  NO		INSRVMOD	:  NA
+      RANGE	:  NA		DEFVALUE	:  0
+      UNITS	:  NA		SPARSE		:  NA
+      DESCR	:  NA"
+   ::= { asamAlarmMIB 23 }
+
+
+asamNumberOfIndeterminateChanges OBJECT-TYPE
+   SYNTAX Counter32
+   MAX-ACCESS read-only
+   STATUS current
+   DESCRIPTION
+      "This counter represents the total number of changes of all alarms
+      with severity level indeterminate since startup.
+      NOKIA NOTE:
+      ACCESS	:  NA           USAGE		:  NA
+      PERSIST	:  NO		INSRVMOD	:  NA
+      RANGE	:  NA		DEFVALUE	:  0
+      UNITS	:  NA		SPARSE		:  NA
+      DESCR	:  NA"
+   ::= { asamAlarmMIB 24 }
+
+
+asamNumberOfWarningChanges OBJECT-TYPE
+   SYNTAX Counter32
+   MAX-ACCESS read-only
+   STATUS current
+   DESCRIPTION
+      "This counter represents the total number of changes of all alarms
+      with severity level warning since startup.
+      NOKIA NOTE:
+      ACCESS	:  NA		USAGE		:  NA
+      PERSIST	:  NO		INSRVMOD	:  NA
+      RANGE	:  NA		DEFVALUE	:  0
+      UNITS	:  NA		SPARSE		:  NA
+      DESCR	:  NA"
+   ::= { asamAlarmMIB 25 }
+
+
+asamNumberOfMinorChanges    OBJECT-TYPE
+   SYNTAX Counter32
+   MAX-ACCESS read-only
+   STATUS current
+   DESCRIPTION
+      "This counter represents the total number of changes of all alarms
+      with severity level minor since startup.
+      NOKIA NOTE:
+      ACCESS	:  NA		USAGE		:  NA
+      PERSIST	:  NO		INSRVMOD	:  NA
+      RANGE	:  NA		DEFVALUE	:  0
+      UNITS	:  NA		SPARSE		:  NA
+      DESCR	:  NA"
+   ::= { asamAlarmMIB 26 }
+
+
+asamNumberOfMajorChanges    OBJECT-TYPE
+   SYNTAX Counter32
+   MAX-ACCESS read-only
+   STATUS current
+   DESCRIPTION
+      "This counter represents the total number of changes of all alarms
+      with severity level major since startup.
+      NOKIA NOTE:
+      ACCESS	:  NA           USAGE		:  NA
+      PERSIST	:  NO          	INSRVMOD	:  NA
+      RANGE	:  NA		DEFVALUE	:  0
+      UNITS	:  NA		SPARSE		:  NA
+      DESCR	:  NA"
+   ::= { asamAlarmMIB 27 }
+
+
+asamNumberOfCriticalChanges    OBJECT-TYPE
+   SYNTAX Counter32
+   MAX-ACCESS read-only
+   STATUS current
+   DESCRIPTION
+      "This counter represents the total number of changes of all alarms
+      with severity level critical since startup.
+      NOKIA NOTE:
+      ACCESS	:  NA		USAGE		:  NA
+      PERSIST	:  NO		INSRVMOD	:  NA
+      RANGE	:  NA		DEFVALUE	:  0
+      UNITS	:  NA		SPARSE		:  NA
+      DESCR	:  NA"
+   ::= { asamAlarmMIB 28 }
+
+
+asamAlarmTrapNumberOfAlarmChanges OBJECT-TYPE
+      SYNTAX Counter32
+      MAX-ACCESS read-only
+      STATUS deprecated
+      DESCRIPTION
+         "This counter represents the number of alarm changes (of alarms with
+          a severity equal or higher than the configured trap severity) since
+          startup. It is a wraparound counter between 0 and MAX."
+      ::= { asamAlarmMIB 30 }
+
+
+
+
+-- ASAMTRAPS-SMI (nokia 0)
+
+nokiaTraps OBJECT IDENTIFIER ::= { nokia 0 }
+
+changeOccured  NOTIFICATION-TYPE
+   OBJECTS {
+	asamNumberOfTotalChanges,
+	asamNumberOfIndeterminateChanges,
+	asamNumberOfMinorChanges,
+	asamNumberOfWarningChanges,
+	asamNumberOfMajorChanges,
+	asamNumberOfCriticalChanges 
+   }
+   STATUS       current
+   DESCRIPTION  "This trap is sent when the total number of alarms
+                   in LANX has changed."
+   ::= { nokiaTraps 7 }
+
+ontActChanPairChange  NOTIFICATION-TYPE
+   OBJECTS {
+	ng2MobilityOntActChanPairChangeLogLastIndex
+   }
+   STATUS       current
+   DESCRIPTION  "generated when at least one ONT has changed its actual Channel Pair
+         and a corresponding entry has been added in the related log table."
+   ::= { nokiaTraps 28 }
+
+
+
+
+-- ITF-MIB-EXT (asam 6)  extension to MIB-II
+
+asamPhyItfNumberChangeOccurred OBJECT-TYPE
+      SYNTAX Counter32
+      MAX-ACCESS read-only
+      STATUS current
+      DESCRIPTION
+         "This is a counter indicating the number of state changes of the
+          physical line.
+          NOKIA NOTE:
+              ACCESS:      NA           USAGE:       NA
+              PERSIST:     NO           INSRVMOD:    NA
+              RANGE:       NA           DEFVALUE:    0
+              UNITS:       NA           SPARSE:      NA
+              DESCR:       NA"
+      ::= { asamItfMIB 4 }
+
+
+
+
+-- ASAM-SYSTEM-MIB (asam 9)
+
+asamSystemClockSelect    OBJECT IDENTIFIER ::= { asamSystemMIB 12 }
+-- July 2001: all objects in asamSystemClockSelect are made obsolete
+
+asamCraftLogin           OBJECT IDENTIFIER ::= { asamSystemMIB 25 }
+
+asamCraftLoginStatus  OBJECT-TYPE
+      SYNTAX Integer32
+      MAX-ACCESS read-only
+      STATUS current
+      DESCRIPTION
+          "Specifies whether user has been logged in or not
+          1-user logged in
+          0-no user logged in.
+
+             SUPPORT: YES   INSRVMOD: NA    RANGE: See above
+             PERSIST: YES   DEFVALUE: NA    UNITS: -"
+      ::= { asamCraftLogin 1 }
+
+
+
+
+-- TRANSACTION-MIB (asam 11)
+
+asamNumberOfSets	OBJECT-TYPE
+    SYNTAX		Integer32
+    MAX-ACCESS		read-only
+    STATUS		current
+    DESCRIPTION
+        "The number of successfull SETs since sysUpTime.
+        NOKIA NOTE:
+            ACCESS:      NA            USAGE:       NA
+            PERSIST:     NO            INSRVMOD:    NA
+            RANGE:       NA            DEFVALUE:    NA
+            UNITS:       NA            SPARSE:      NA
+            DESCR:       NA"
+::= { asamTransactionMIB 9 }
+
+
+
+
+-- ASAM-EQUIP-MIB (asam 23)
+
+eqptAsam OBJECT IDENTIFIER ::= { asamEquipmentMIB 1 }
+
+eqptHwNumberOfChanges OBJECT-TYPE
+      SYNTAX Counter32
+      MAX-ACCESS read-only
+      STATUS current
+      DESCRIPTION
+         "Wrap around counter which indicates the number of configuration or
+          status changes in the Equipment MIB objects.  This counter is
+          incremented each time any of the summary table objects change.
+
+          NOKIA NOTE:
+             SUPPORT: YES   INSRVMOD: NA   RANGE: See above
+             PERSIST: NO    DEFVALUE: 0    UNITS: -"
+      ::= { eqptAsam 6 }
+
+
+eqptProtNumberOfChanges OBJECT-TYPE
+      SYNTAX Counter32
+      MAX-ACCESS read-only
+      STATUS current
+      DESCRIPTION
+         "Wrap around counter which indicates the overall number of status
+          changes in the equipment protection MIB objects.  This counter is
+          incremented each time any of the eqptProtGroupNumberOfChanges
+          counters is incremented.
+
+          NOKIA NOTE:
+             SUPPORT:YES   INSRVMOD: NA   RANGE: See above
+             PERSIST: NO   DEFVALUE: 0    UNITS: -"
+      ::= { eqptAsam 7 }
+
+
+eqptRestartNumberOfChanges OBJECT-TYPE
+      SYNTAX Counter32
+      MAX-ACCESS read-only
+      STATUS current
+      DESCRIPTION
+         "Wrap around counter which indicates the overall number of status
+          changes in the eqptBoardRestartNumberOfChanges objects in
+          eqptBoardTable. This counter is incremented each time any of the
+          eqptBoardRestartNumberOfChanges counters is incremented.
+
+          NOKIA NOTE:
+             SUPPORT: YES  INSRVMOD: NA   RANGE: See above
+             PERSIST: NO   DEFVALUE: 0    UNITS: -"
+      ::= { eqptAsam 8 }
+
+
+eqptPortMappingGlobalChangeCounter OBJECT-TYPE
+      SYNTAX Counter32
+      MAX-ACCESS read-only
+      STATUS current
+      DESCRIPTION
+         "This counter represents the number of global PortMapping
+          configuration changes. It is a wraparound counter between 0 and MAX.
+            SUPPORT: YES   INSRVMOD: NA   RANGE: 0-MAX
+             PERSIST: NO    DEFVALUE: 0    UNITS: -"
+      ::= { asamEquipmentMIB 14 }
+
+
+
+
+-- NG-PON2-MIB (asam 35)
+
+ng2Group	OBJECT IDENTIFIER ::= { apon 60 }
+ng2ScalarsGroup	OBJECT IDENTIFIER ::= { ng2Group 3 }
+
+ng2MobilityOntActChanPairChangeLogLastIndex OBJECT-TYPE
+      SYNTAX Gauge32
+      MAX-ACCESS read-only
+      STATUS current
+      DESCRIPTION
+         "This object specifies the index of the entry last added to
+          the ng2MobilityOntActChanPairChangeLogTable.
+          This object is incremented each time for an ONT the Actual
+          Channel Pair attribute changes and an entry is added in that log table.
+
+      	NOKIA NOTE:
+       	ACCESS:     NA       
+		USAGE:      NA
+        	PERSIST:    NO       
+		INSRVMOD:   NA
+        	RANGE:      NA
+		DEFVALUE:   0
+        	UNITS:      NA       
+		SPARSE:     NA
+        	DESCR:      NA
+
+	as of ISAM5.4.01 release, this attribute is SUPPORTED. "
+::= { ng2ScalarsGroup 2 }
+
+
+END

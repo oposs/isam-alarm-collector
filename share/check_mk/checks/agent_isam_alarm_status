@@ -1,0 +1,7 @@
+#!/usr/bin/python
+
+def build_args(params, hostname, ipaddress):
+    return '{0}/{1}'.format(params["collector"],ipaddress)
+
+
+special_agent_info['isam_alarm_status'] = build_args

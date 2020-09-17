@@ -26,9 +26,11 @@ async sub snmp_bulk_walk_p ($self,$oid) {
     return $p;
 }
 
-async sub get_current_alarm_table_p ($self) {
-    state $timeOffset;
-    my $now = time;
+
+
+async sub get_active_alarm_table_p ($self) {
+    my $nh = Time::Piece->strptime("1900-01-01","%Y-%m-%d");
+
     my $data = await $self->snmp_bulk_walk_p("1.3.6.1.4.1.637.61.1.3.7.1");
     # $self->log->debug(dumper $data);
     my $proc = {
@@ -46,7 +48,7 @@ async sub get_current_alarm_table_p ($self) {
            $in < 0 ? $in+(2**32-1) : $in; 
         },
         7 => sub ($in) {
-           $in < 0 ? $in+(2**32-1) : $in; 
+           $nh + ($in < 0 ? $in+(2**32-1) : $in); 
         },
         8 => sub ($in) {
             if ($in){
@@ -56,7 +58,6 @@ async sub get_current_alarm_table_p ($self) {
         }
     };
     my %grid;
-    my $maxSysTime = 0;
     for my $key (keys %$data) {
         if ($key =~ /(\d+)\.(\d+)$/){
             my ($c,$r) = ($1,$2);
@@ -65,96 +66,51 @@ async sub get_current_alarm_table_p ($self) {
             if (my $cf = $proc->{$c}){
                 $in = $cf->($in);
             }
-            if ($c == 7) {
-                if ($in > $maxSysTime){
-                    $maxSysTime = $in;
-                }
-            }
             $grid{$r}[$c-1] = $in;
         }
     }
-    # time fixup
-    $timeOffset //= $now - $maxSysTime;
-    for my $key (keys %grid){
-        $grid{$key}[6]=gmtime($grid{$key}[6] + $timeOffset);
-    }
+
     my $ret = [
         map { $grid{$_} } keys %grid 
     ];
     return [ sort { $a->[6]->epoch <=> $b->[6]->epoch } @$ret ];
 }
 
-async sub get_alarm_changes_p ($self) {
-    state %alarmStatus;
-    state %alarmsTable;
-    my $timeStamp = gmtime->datetime;
-    my $currentAlarms = await $self->get_current_alarm_table_p;
-    if (not keys %alarmsTable){
-        $self->log->debug("loading alarms table started");
-        for my $alarm (@{await $self->get_alarm_table_p}){
-            $alarmsTable{$alarm->[0]}{$alarm->[1]} = {
-                Category => $alarm->[2],
-                Severity => $alarm->[3],
-                SrvAff => $alarm->[4],
-            };
-        }
-        $self->log->debug("loading alarms table done");
-    }
-    my %alarmActive;
-    my %alarmNew;
-    my %alarmResolved;
-    for my $alarm (@$currentAlarms) {
-        my $epoch = $alarm->[6]->epoch;
-        # $self->log->debug("time epo:".$epoch." now:".time);
-        next if time - $epoch > 10 * 60; #ignore all old alarms
-        for my $number (@{$alarm->[2]}) {
-            my $key = $alarm->[1] # alarm type
-                .':'.$number # alarm numbers
-                .":".$alarm->[3] # idx1
-                .":".$alarm->[4] # idx2
-                .":".$epoch;
-            $alarmActive{$key} = 1;
-            if (exists $alarmStatus{$key}){
-                next;
-            }
-            my $alarmInfo = IsamAlarmCollector::Model::AlarmInfo::lookup($alarm->[1],$number);
-            $alarmNew{$key} = $alarmStatus{$key} = {
-                %{$alarmInfo},
-                %{$alarmsTable{$alarm->[1]}{$number}},
-                Time => $alarm->[6]->datetime,
-                Type => $alarm->[1],
-                Index1 => $alarm->[3],
-                Index2 => $alarm->[4],
-                Note => $alarm->[7],
-                Number => $number,
-            };
-        }
-    }
+my %alarmStatus;
 
-    for my $key (keys %alarmStatus) {
-        next if $alarmActive{$key};
-        $alarmResolved{$key} = delete $alarmStatus{$key};
+async sub get_alarm_map_p ($self) {
+    my $alarmsMap = {};
+    $self->log->debug("loading alarms table started");
+    for my $alarm (@{await $self->get_alarm_table_p}){
+        $alarmsMap->{$alarm->[0]}{$alarm->[1]} = {
+            Category => $alarm->[2],
+            Severity => $alarm->[3],
+            SrvAff => $alarm->[4],
+        };
     }
-
-    #$self->log->debug("alarmStatus: ".dumper \%alarmStatus);
-    #$self->log->debug("alarmNew: ".dumper \%alarmNew);
-    #$self->log->debug("alarmActive: ".dumper \%alarmActive);
-    #$self->log->debug("alarmResolved: ".dumper \%alarmResolved);
-
-    return [
-        map {{ 
-                %{$alarmStatus{$_}}, 
-                State => 'NEW',
-            }} keys %alarmNew,
-        map {{ 
-                %{$alarmResolved{$_}}, 
-                Time => $timeStamp, 
-                State => 'RESOLVED',
-            }} keys %alarmResolved,
-    ];
+    $self->log->debug("loading alarm map done");
+    return $alarmsMap;
 }
 
-sub format_current_alarm_table ($self,$table) {
+async sub get_active_alarm_map_p ($self) {
+    my $timeStamp = gmtime->datetime;
+    my $activeAlarmTable = await $self->get_active_alarm_table_p;
+    my $activeAlarmMap = {};
+    for my $alarm (@$activeAlarmTable) {
+        my $epoch = $alarm->[6]->epoch;
+        for my $number (@{$alarm->[2]}) {
+            push @{$activeAlarmMap->{$alarm->[1]}{$number}}, {
+                Time => $alarm->[6]->datetime,
+                Index1 => $alarm->[3] // '-',
+                Index2 => $alarm->[4] // '-',
+                Note => $alarm->[7],
+            };
+        }
+    }
+    return $activeAlarmMap;
+}
+
+sub format_active_alarm_table ($self,$table) {
     return $self->tabulator({
         1 => {
             name => 'AType',

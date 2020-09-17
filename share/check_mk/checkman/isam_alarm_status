@@ -1,0 +1,14 @@
+title: ISAM Alarm Status
+agents: special
+catalog: hw/nework/isam
+license: GPL
+distribution: oetiker.ch
+description:
+ Pass the isam alarm status collected by the isam-alarm-collector into check_mk.
+ 
+item:
+ The Type/Number of the alarm
+
+inventory:
+ One item will be created for each Alarm Type/Number tuple
+

@@ -33,6 +33,11 @@ use AnyEvent::Handle::UDP;
 use AnyEvent::Socket;
 use Convert::ASN1;
 
+has 'app';
+has log => sub {
+    shift->app->log;
+};
+
 has port => 162;
 has address => '0.0.0.0';
 has snmpASN => sub ($self) {
