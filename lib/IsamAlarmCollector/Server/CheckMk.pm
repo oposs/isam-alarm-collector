@@ -4,8 +4,9 @@ use Mojo::Server::Daemon;
 use IO::Socket;
 use IsamAlarmCollector::Model::AlarmInfo;
 use Time::Piece;
-use Mojo::JSON qw(encode_json);
+use Mojo::JSON qw(decode_json encode_json);
 use Mojo::Util qw(dumper);
+use Mojo::File;
 
 has 'daemon' => sub {
     die "daemon is not set yet";
@@ -13,7 +14,6 @@ has 'daemon' => sub {
 
 has listen => 'http://*:3844';
 has 'tl';
-has alarmState => sub {{}};
 
 has alarmInfo => sub {
     IsamAlarmCollector::Model::AlarmInfo->new;
@@ -22,6 +22,7 @@ has alarmInfo => sub {
 has alarmFilter => sub {
     shift->app->config->{alarmFilter};
 };
+
 has 'daemon';
 has 'app';
 has log => sub {
@@ -31,7 +32,7 @@ has log => sub {
 sub new ($class,@args) {
     my $self = $class->SUPER::new(@args);
     my $daemon = Mojo::Server::Daemon->new(listen => [$self->listen]);
-    $daemon->unsubscribe('request')->on(request => sub ($daemon, $tx) { 
+    $daemon->unsubscribe('request')->on(request => async sub ($daemon, $tx) { 
         # Request
         my ($ip) = ( $tx->req->url->path =~ m{/([^/]+)$} );
         # Response
@@ -45,7 +46,7 @@ sub new ($class,@args) {
         $self->log->debug("connection from ".$tx->remote_address. " for $ip");
         $tx->res->code(200);
         $tx->res->headers->content_type('text/plain');
-        $tx->res->body($self->checkMkStatus($ip));
+        $tx->res->body(await $self->checkMkStatus($ip));
         $tx->resume;
     });
 
@@ -69,38 +70,63 @@ sub start ($self) {
         my $srcAddress = $data->{srcAddress};
         my $community = $data->{payload}{community};
         $self->log->debug("tarp $snmpTrapOID from $srcAddress");
-        
-        my $snmp =
-            IsamAlarmCollector::Model::SNMP->new(
-                app => $self->app,
-                host => $srcAddress,
-                community => $community
-            );
-        await Mojo::Promise->all(
-            $self->alarmMap->{$srcAddress} ? () : (
-            $snmp->get_alarm_map_p()->then(sub ($am) {
-                $self->alarmMap->{$srcAddress} = $am;
-            })),
-            $snmp->get_active_alarm_map_p()->then(sub ($aam ) {
-                $self->activeAlarmMap->{$srcAddress} = $aam;
-            })
-        )->catch(sub ($err) {
-            $self->log->error($err);
-        });
-        # $self->mib->oid_convert($data);        
+        $self->loadAlarms($srcAddress,$community);
     });
     $self->log->debug("trap listener ready");
 }
 
+sub loadAlarms ($self,$srcAddress,$community) {
+    $self->log->debug("loading alarmMap and activeAlarmMap from $srcAddress");
+    my $snmp =
+        IsamAlarmCollector::Model::SNMP->new(
+            app => $self->app,
+            host => $srcAddress,
+            community => $community
+        );
+    $self->communityCache($srcAddress,$community);
+    Mojo::Promise->all(
+        $self->alarmMap->{$srcAddress} ? () : (
+        $snmp->get_alarm_map_p()->then(sub ($am) {
+            $self->alarmMap->{$srcAddress} = $am;
+        })),
+        $snmp->get_active_alarm_map_p()->then(sub ($aam ) {
+            $self->activeAlarmMap->{$srcAddress} = $aam;
+        })
+    )->catch(sub ($err) {
+        $self->log->error($err);
+    });
+}
+
+sub communityCache ($self,$srcAddress,$community=undef) {
+    state $backupFile = File->path("/var/tmp/isam-contacts.$<.json");
+    state $cache = eval { decode_json($backupFile->slurp);} // {};
+    if (not defined $community){
+        return $cache->{community}{$srcAddress}
+    }
+    if (not $cache->{community}{$srcAddress} or $cache->{community}{$srcAddress} ne $community) {
+        $self->log->debug("updating community cache for $srcAddress");
+        $cache->{community}{$srcAddress} = $community;
+        $backupFile->spurt(encode_json($cache));
+    }
+    return $community;
+}
+
 has alarmMap => sub ($self) {
-    return {};
+    {}
 };
 
 has activeAlarmMap => sub ($self) {
-    return {};
+    {}
 };
 
-sub checkMkStatus ($self,$ip) {
+async sub checkMkStatus ($self,$ip) {
+    my $alarmMap = $self->alarmMap->{$ip};
+    my $activeAlarmMap = $self->activeAlarmMap->{$ip};
+    if (not $alarmMap or not $activeAlarmMap) {
+        if (my $community = $self->communityCache($ip)) {
+            await $self->loadAlarms($ip,$community);
+        }
+    }
     my $ret = '<<<isam_alarm_status:sep(0)>>>'."\n";
         for my $typeId (sort { $a <=> $b } keys %{$self->alarmFilter}) {
         for my $numberId (sort { $a <=> $b } 
