@@ -1,3 +1,7 @@
+0.3.6 2020-09-17 15:57:39 +0200 Tobias Oetiker <tobi@oetiker.ch>
+
+ - add fallback community support
+
 0.0.0 2020-06-23  Tobias Oetiker (tobi@oetiker.ch)
 
 - started project

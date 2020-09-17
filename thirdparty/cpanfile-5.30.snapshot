@@ -71,12 +71,6 @@ DISTRIBUTIONS
       Canary::Stability 2013
     requirements:
       ExtUtils::MakeMaker 0
-  Clone-0.45
-    pathname: A/AT/ATOOMIC/Clone-0.45.tar.gz
-    provides:
-      Clone 0.45
-    requirements:
-      ExtUtils::MakeMaker 0
   Convert-ASN1-0.27
     pathname: G/GB/GBARR/Convert-ASN1-0.27.tar.gz
     provides:
@@ -85,18 +79,6 @@ DISTRIBUTIONS
       ExtUtils::MakeMaker 6.30
       Math::BigInt 1.997
       Test::More 0.90
-  Data-Compare-1.27
-    pathname: D/DC/DCANTRELL/Data-Compare-1.27.tar.gz
-    provides:
-      Data::Compare 1.27
-      Data::Compare::Plugins::Scalar::Properties 1.25
-    requirements:
-      Clone 0.43
-      ExtUtils::MakeMaker 6.48
-      File::Find::Rule 0.1
-      Scalar::Util 0
-      Test::More 0.88
-      perl 5.006
   EV-4.33
     pathname: M/ML/MLEHMANN/EV-4.33.tar.gz
     provides:
@@ -145,18 +127,6 @@ DISTRIBUTIONS
       perl 5.006
       strict 0
       warnings 0
-  File-Find-Rule-0.34
-    pathname: R/RC/RCLAMP/File-Find-Rule-0.34.tar.gz
-    provides:
-      File::Find::Rule 0.34
-      File::Find::Rule::Test::ATeam undef
-    requirements:
-      ExtUtils::MakeMaker 0
-      File::Find 0
-      File::Spec 0
-      Number::Compare 0
-      Test::More 0
-      Text::Glob 0.07
   Future-0.45
     pathname: P/PE/PEVANS/Future-0.45.tar.gz
     provides:
@@ -173,12 +143,12 @@ DISTRIBUTIONS
       Test::Builder::Module 0
       Time::HiRes 0
       perl 5.010
-  Future-AsyncAwait-0.41
-    pathname: P/PE/PEVANS/Future-AsyncAwait-0.41.tar.gz
+  Future-AsyncAwait-0.43
+    pathname: P/PE/PEVANS/Future-AsyncAwait-0.43.tar.gz
     provides:
-      Future::AsyncAwait 0.41
-      Future::AsyncAwait::Awaitable 0.41
-      Test::Future::AsyncAwait::Awaitable 0.41
+      Future::AsyncAwait 0.43
+      Future::AsyncAwait::Awaitable 0.43
+      Test::Future::AsyncAwait::Awaitable 0.43
     requirements:
       ExtUtils::CBuilder 0
       Future 0
@@ -266,8 +236,8 @@ DISTRIBUTIONS
       ExtUtils::MakeMaker 0
       Mojolicious 6.0
       Net::SNMP 0
-  Mojolicious-8.55
-    pathname: S/SR/SRI/Mojolicious-8.55.tar.gz
+  Mojolicious-8.59
+    pathname: S/SR/SRI/Mojolicious-8.59.tar.gz
     provides:
       Mojo undef
       Mojo::Asset undef
@@ -336,7 +306,7 @@ DISTRIBUTIONS
       Mojo::UserAgent::Transactor undef
       Mojo::Util undef
       Mojo::WebSocket undef
-      Mojolicious 8.55
+      Mojolicious 8.59
       Mojolicious::Command undef
       Mojolicious::Command::Author::cpanify undef
       Mojolicious::Command::Author::generate undef
@@ -364,6 +334,7 @@ DISTRIBUTIONS
       Mojolicious::Plugin::HeaderCondition undef
       Mojolicious::Plugin::JSONConfig undef
       Mojolicious::Plugin::Mount undef
+      Mojolicious::Plugin::NotYAMLConfig undef
       Mojolicious::Plugin::TagHelpers undef
       Mojolicious::Plugins undef
       Mojolicious::Renderer undef
@@ -420,23 +391,6 @@ DISTRIBUTIONS
       Math::BigInt 0
       Test 0
       perl 5.006
-  Number-Compare-0.03
-    pathname: R/RC/RCLAMP/Number-Compare-0.03.tar.gz
-    provides:
-      Number::Compare 0.03
-    requirements:
-      ExtUtils::MakeMaker 0
-      Test::More 0
-  SNMP-MIB-Compiler-0.06
-    pathname: F/FT/FTASSIN/SNMP-MIB-Compiler-0.06.tar.gz
-    provides:
-      Bundle::SNMP::MIB::Compiler 0.01
-      SNMP::MIB::Compiler 0.06
-      Stream 0.06
-    requirements:
-      Data::Compare 0
-      Data::Dumper 0
-      ExtUtils::MakeMaker 0
   Text-ASCIITable-0.22
     pathname: L/LU/LUNATIC/Text-ASCIITable-0.22.tar.gz
     provides:
@@ -447,15 +401,6 @@ DISTRIBUTIONS
       Encode 0
       List::Util 0
       perl v5.6.0
-  Text-Glob-0.11
-    pathname: R/RC/RCLAMP/Text-Glob-0.11.tar.gz
-    provides:
-      Text::Glob 0.11
-    requirements:
-      Exporter 0
-      ExtUtils::MakeMaker 0
-      constant 0
-      perl 5.00503
   XS-Parse-Sublike-0.10
     pathname: P/PE/PEVANS/XS-Parse-Sublike-0.10.tar.gz
     provides:

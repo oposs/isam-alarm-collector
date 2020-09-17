@@ -87,9 +87,11 @@ sub loadAlarms ($self,$srcAddress,$community) {
     Mojo::Promise->all(
         $self->alarmMap->{$srcAddress} ? () : (
         $snmp->get_alarm_map_p()->then(sub ($am) {
+            $self->log->debug("alarmMap for $srcAddress populated");
             $self->alarmMap->{$srcAddress} = $am;
         })),
         $snmp->get_active_alarm_map_p()->then(sub ($aam ) {
+            $self->log->debug("activeAlarmMap for $srcAddress populated");
             $self->activeAlarmMap->{$srcAddress} = $aam;
         })
     )->catch(sub ($err) {
@@ -101,7 +103,8 @@ sub communityCache ($self,$srcAddress,$community=undef) {
     state $backupFile = File->path("/var/tmp/isam-contacts.$<.json");
     state $cache = eval { decode_json($backupFile->slurp);} // {};
     if (not defined $community){
-        return $cache->{community}{$srcAddress}
+        return $cache->{community}{$srcAddress} 
+            // $self->app->config->{community};
     }
     if (not $cache->{community}{$srcAddress} or $cache->{community}{$srcAddress} ne $community) {
         $self->log->debug("updating community cache for $srcAddress");
@@ -120,12 +123,9 @@ has activeAlarmMap => sub ($self) {
 };
 
 async sub checkMkStatus ($self,$ip) {
-    my $alarmMap = $self->alarmMap->{$ip};
-    my $activeAlarmMap = $self->activeAlarmMap->{$ip};
-    if (not $alarmMap or not $activeAlarmMap) {
-        if (my $community = $self->communityCache($ip)) {
-            await $self->loadAlarms($ip,$community);
-        }
+    if (not $self->alarmMap->{$ip} or not $self->activeAlarmMap->{$ip}) {
+        my $community = $self->communityCache($ip);
+        await $self->loadAlarms($ip,$community);
     }
     my $ret = '<<<isam_alarm_status:sep(0)>>>'."\n";
         for my $typeId (sort { $a <=> $b } keys %{$self->alarmFilter}) {
@@ -138,7 +138,7 @@ async sub checkMkStatus ($self,$ip) {
             my %row = ( status => $activeAlarm ? 2 : 0, info => 'No active alarms' );
             $row{service} = "$info->{Type}\[$typeId]/$info->{CliName}\[$numberId]";
             if ($activeAlarm) {
-                my $lastTime = [sort @$activeAlarm]->[-1];
+                my $lastTime = [sort {$b->{Time} cmp $b->{Time}} @$activeAlarm]->[-1]->{Time};
                 $row{info} = <<INFO_END;
 $info->{Description} [$lastTime]
 Category: $alarm->{Category}

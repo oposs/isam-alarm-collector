@@ -173,12 +173,12 @@ DISTRIBUTIONS
       Test::Builder::Module 0
       Time::HiRes 0
       perl 5.010
-  Future-AsyncAwait-0.41
-    pathname: P/PE/PEVANS/Future-AsyncAwait-0.41.tar.gz
+  Future-AsyncAwait-0.43
+    pathname: P/PE/PEVANS/Future-AsyncAwait-0.43.tar.gz
     provides:
-      Future::AsyncAwait 0.41
-      Future::AsyncAwait::Awaitable 0.41
-      Test::Future::AsyncAwait::Awaitable 0.41
+      Future::AsyncAwait 0.43
+      Future::AsyncAwait::Awaitable 0.43
+      Test::Future::AsyncAwait::Awaitable 0.43
     requirements:
       ExtUtils::CBuilder 0
       Future 0
@@ -266,8 +266,8 @@ DISTRIBUTIONS
       ExtUtils::MakeMaker 0
       Mojolicious 6.0
       Net::SNMP 0
-  Mojolicious-8.55
-    pathname: S/SR/SRI/Mojolicious-8.55.tar.gz
+  Mojolicious-8.59
+    pathname: S/SR/SRI/Mojolicious-8.59.tar.gz
     provides:
       Mojo undef
       Mojo::Asset undef
@@ -336,7 +336,7 @@ DISTRIBUTIONS
       Mojo::UserAgent::Transactor undef
       Mojo::Util undef
       Mojo::WebSocket undef
-      Mojolicious 8.55
+      Mojolicious 8.59
       Mojolicious::Command undef
       Mojolicious::Command::Author::cpanify undef
       Mojolicious::Command::Author::generate undef
@@ -364,6 +364,7 @@ DISTRIBUTIONS
       Mojolicious::Plugin::HeaderCondition undef
       Mojolicious::Plugin::JSONConfig undef
       Mojolicious::Plugin::Mount undef
+      Mojolicious::Plugin::NotYAMLConfig undef
       Mojolicious::Plugin::TagHelpers undef
       Mojolicious::Plugins undef
       Mojolicious::Renderer undef
