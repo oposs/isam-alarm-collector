@@ -81,6 +81,7 @@ jobs:
       
     - name: Check Dist
       run: |
+        echo '{ "secret": "993999333" }' >  etc/isam-alarm-collector.cfg
         make dist
         tar xf *-$(cat VERSION).tar.gz
         cd *-$(cat VERSION)
@@ -88,7 +89,6 @@ jobs:
         make
         make install
         cd $HOME/test-install
-        cp etc/isam-alarm-collector.cfg.dist  etc/isam-alarm-collector.cfg
         ./bin/isam-alarm-collector.pl
 
     - name: Cache Prep
