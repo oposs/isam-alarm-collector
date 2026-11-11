@@ -1,3 +1,6 @@
+ - The first line of an active alarm in the Checkmk output showed the time of
+   an arbitrary occurrence of that alarm instead of the newest one.
+
 0.3.6 2020-09-17 15:57:39 +0200 Tobias Oetiker <tobi@oetiker.ch>
 
  - add fallback community support
