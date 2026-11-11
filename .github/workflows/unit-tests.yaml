@@ -44,7 +44,9 @@ jobs:
 
 
     - name: Bootstrap
-      run: ./bootstrap
+      run: |
+          cp etc/isam-alarm-collector.cfg.dist etc/isam-alarm-collector.cfg
+          ./bootstrap
 
     - name: Configure
       run: ./configure --prefix=$HOME/test-install
@@ -53,16 +55,14 @@ jobs:
       run: make
 
     - name: Test
-      run: |
-          cp etc/isam-alarm-collector.cfg.dist  etc/isam-alarm-collector.cfg
-          make test
+      run: make test
       
     - name: Dist
       run: make dist
       
     - name: Check Dist
       run: |
-        echo '{ "secret": "993999333" }' >  etc/isam-alarm-collector.cfg
+        echo "{ secrets => ['993999333'] }" > etc/isam-alarm-collector.cfg
         make dist
         tar xf *-$(cat VERSION).tar.gz
         cd *-$(cat VERSION)

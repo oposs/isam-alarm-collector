@@ -1,0 +1,11 @@
+# Configuration of isam-alarm-collector. Copy to isam-alarm-collector.cfg
+# and edit. The file is a Perl hash.
+{
+    # Secrets for signing Mojolicious session cookies.
+    secrets => ['change-me'],
+    # SNMP community used for an ISAM that has not sent a trap yet.
+    community => 'public',
+    # Alarms to leave out of the Checkmk output:
+    # { <alarm type id> => [ <alarm number>, ... ], ... }
+    alarmFilter => {},
+}
