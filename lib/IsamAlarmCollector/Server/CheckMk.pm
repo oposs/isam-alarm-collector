@@ -138,7 +138,7 @@ async sub checkMkStatus ($self,$ip) {
             my %row = ( status => $activeAlarm ? 2 : 0, info => 'No active alarms' );
             $row{service} = "$info->{Type}\[$typeId]/$info->{CliName}\[$numberId]";
             if ($activeAlarm) {
-                my $lastTime = [sort {$b->{Time} cmp $b->{Time}} @$activeAlarm]->[-1]->{Time};
+                my $lastTime = [sort {$a->{Time} cmp $b->{Time}} @$activeAlarm]->[-1]->{Time};
                 $row{info} = <<INFO_END;
 $info->{Description} [$lastTime]
 Category: $alarm->{Category}

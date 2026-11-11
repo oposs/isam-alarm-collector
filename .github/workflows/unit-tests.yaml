@@ -15,29 +15,10 @@ jobs:
     strategy:
       matrix:
         os:
-          # - ubuntu-16.04
-          - ubuntu-18.04
-          # no libssl on windows
-          # - windows-latest
-
+          - ubuntu-latest
         perl:
-          # - '5.22'
-          - '5.26'
-          - '5.30'
-        # exclude:
-          #- os: ubuntu-16.04
-          #  perl: '5.26'
-          #- os: ubuntu-16.04
-          #  perl: '5.30'
-          #- os: ubuntu-16.04
-          #  node: '13.x'
-          #- os: ubuntu-18.04
-          #  perl: '5.22'
-          #- os: windows-latest
-          #  perl: '5.22'
-          #- os: windows-latest
-          #  perl: '5.26'
-
+          - '5.38'
+          - '5.40'
       fail-fast: false
     name: perl${{ matrix.perl }}/${{ matrix.os }}
  
@@ -46,7 +27,7 @@ jobs:
     steps:
 
     - name: Checkout
-      uses: actions/checkout@v1
+      uses: actions/checkout@v7
 
 
     - name: Setup perl
@@ -56,14 +37,16 @@ jobs:
 
     - name: CPAN Cache
       id: cpan-cache
-      uses: actions/cache@v1
+      uses: actions/cache@v6
       with:
         path: thirdparty
         key: ${{ matrix.os }}-cpan-${{ matrix.perl }}-${{ hashFiles('**/cpanfile') }}
 
 
     - name: Bootstrap
-      run: ./bootstrap
+      run: |
+          cp etc/isam-alarm-collector.cfg.dist etc/isam-alarm-collector.cfg
+          ./bootstrap
 
     - name: Configure
       run: ./configure --prefix=$HOME/test-install
@@ -72,16 +55,14 @@ jobs:
       run: make
 
     - name: Test
-      run: |
-          cp etc/isam-alarm-collector.cfg.dist  etc/isam-alarm-collector.cfg
-          make test
+      run: make test
       
     - name: Dist
       run: make dist
       
     - name: Check Dist
       run: |
-        echo '{ "secret": "993999333" }' >  etc/isam-alarm-collector.cfg
+        echo "{ secrets => ['993999333'] }" > etc/isam-alarm-collector.cfg
         make dist
         tar xf *-$(cat VERSION).tar.gz
         cd *-$(cat VERSION)
