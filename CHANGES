@@ -1,3 +1,8 @@
+ - The collector delivered no alarms: each Checkmk query hung until the
+   special agent timed out, and each trap printed `Unhandled rejected
+   promise: Can't locate object method "path" via package "File"`. The
+   collector now stores the community a device used in its last trap.
+
  - The first line of an active alarm in the Checkmk output showed the time of
    an arbitrary occurrence of that alarm instead of the newest one.
 

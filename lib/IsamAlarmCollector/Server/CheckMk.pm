@@ -99,9 +99,17 @@ sub loadAlarms ($self,$srcAddress,$community) {
     });
 }
 
+has communityCacheFile => sub {
+    Mojo::File->new("/var/tmp/isam-contacts.$<.json");
+};
+
+has communityCacheData => sub ($self) {
+    eval { decode_json($self->communityCacheFile->slurp) } // {};
+};
+
 sub communityCache ($self,$srcAddress,$community=undef) {
-    state $backupFile = File->path("/var/tmp/isam-contacts.$<.json");
-    state $cache = eval { decode_json($backupFile->slurp);} // {};
+    my $backupFile = $self->communityCacheFile;
+    my $cache = $self->communityCacheData;
     if (not defined $community){
         return $cache->{community}{$srcAddress} 
             // $self->app->config->{community};
