@@ -12,7 +12,7 @@ has 'daemon' => sub {
     die "daemon is not set yet";
 };
 
-has listen => 'http://*:3844';
+has listen => 'http://*:6559';
 has 'tl';
 
 has alarmInfo => sub {

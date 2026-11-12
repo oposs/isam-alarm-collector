@@ -1,3 +1,7 @@
+ - The help text of `collect` gave `--listen=http://*:9983` as the address;
+   the collector listens on port 6559 unless `--listen` says otherwise. The
+   help text and the README now name port 6559.
+
  - The old Checkmk integration in `share/check_mk` (special agent, check,
    man page and WATO rule for the Python 2 Checkmk versions) is no longer
    shipped. Use the cmk-oposs_isam_alarm plugin for Checkmk 2.3 instead; it

@@ -16,7 +16,7 @@ has usage       => <<"EOF";
 usage: $0 collect [option]
 
   --trapPort=3893
-  --listen=http://*:9983
+  --listen=http://*:6559
 
 EOF
 

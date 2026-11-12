@@ -43,13 +43,15 @@ The bin/isam-alarm-collector.pl script has two commands: `gettable` to read the 
 ```
 
 ```console
-./isam-alarm-collector.pl collect --trapPort=162 --listen=http://*:8833
+./isam-alarm-collector.pl collect --trapPort=162 --listen=http://*:6559
 ```
+
+Both values shown are the defaults.
 
 On the Checkmk site, install the
 [cmk-oposs_isam_alarm](https://github.com/oposs/cmk-oposs_isam_alarm) MKP and
 set the **Collector URL** in its rule to the address the collector listens on,
-for example `http://collector.example.com:8833`.
+for example `http://collector.example.com:6559`.
 
 Packaging
 ---------
