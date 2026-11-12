@@ -1,3 +1,8 @@
+ - The old Checkmk integration in `share/check_mk` (special agent, check,
+   man page and WATO rule for the Python 2 Checkmk versions) is no longer
+   shipped. Use the cmk-oposs_isam_alarm plugin for Checkmk 2.3 instead; it
+   reads the same `{collector_url}/{host_ip}` address from the collector.
+
  - The collector delivered no alarms: each Checkmk query hung until the
    special agent timed out, and each trap printed `Unhandled rejected
    promise: Can't locate object method "path" via package "File"`. The

@@ -3,11 +3,13 @@ IsamAlarmCollector
 Version: #VERSION#
 Date: #DATE#
 
-The IsamAlarmCollector helps to make alarms from the ISAM GPON switches 
-available on check_mk.
+The IsamAlarmCollector helps to make alarms from the ISAM GPON switches
+available in Checkmk.
 
-It consists of a daemon which listens for traps and reads the alarms table from the ISAM device
-and a check_mk speical agent plus wato plugin plus check for integration into check_mk
+It is a daemon which listens for traps and reads the alarms table from the
+ISAM device. The Checkmk side is the
+[cmk-oposs_isam_alarm](https://github.com/oposs/cmk-oposs_isam_alarm) plugin,
+whose special agent fetches `{collector_url}/{host_ip}` from this daemon.
 
 It comes complete with a classic "configure - make - install" setup.
 
@@ -34,7 +36,7 @@ To install the application, just run
 make install
 ```
 
-The bin/isam-alarm-collector.pl script has two commands: `gettable` to read the alarm tables of the ISAM device and `collect` to start collecting alarms to provide input to the check_mk special agent.
+The bin/isam-alarm-collector.pl script has two commands: `gettable` to read the alarm tables of the ISAM device and `collect` to start collecting alarms to provide input to the Checkmk special agent.
 
 ```console
 ./isam-alarm-collector.pl gettable --community=x <host> asamActiveAlarmTable
@@ -44,8 +46,10 @@ The bin/isam-alarm-collector.pl script has two commands: `gettable` to read the 
 ./isam-alarm-collector.pl collect --trapPort=162 --listen=http://*:8833
 ```
 
-All the things you need for check_mk are in the `share/check_mk` folder. You basically have to copy its content into the local tree of your check_mk site folder (
-`/opt/omd/sites/example/local/share/check_mk/`)
+On the Checkmk site, install the
+[cmk-oposs_isam_alarm](https://github.com/oposs/cmk-oposs_isam_alarm) MKP and
+set the **Collector URL** in its rule to the address the collector listens on,
+for example `http://collector.example.com:8833`.
 
 Packaging
 ---------
