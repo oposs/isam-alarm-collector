@@ -8,11 +8,7 @@ use Mojo::JSON qw(decode_json encode_json);
 use Mojo::Util qw(dumper);
 use Mojo::File;
 
-has 'daemon' => sub {
-    die "daemon is not set yet";
-};
-
-has listen => 'http://*:3844';
+has listen => 'http://*:6559';
 has 'tl';
 
 has alarmInfo => sub {
@@ -32,7 +28,7 @@ has log => sub {
 sub new ($class,@args) {
     my $self = $class->SUPER::new(@args);
     my $daemon = Mojo::Server::Daemon->new(listen => [$self->listen]);
-    $daemon->unsubscribe('request')->on(request => async sub ($daemon, $tx) { 
+    $daemon->unsubscribe('request')->on(request => sub ($daemon, $tx) { 
         # Request
         my ($ip) = ( $tx->req->url->path =~ m{/([^/]+)$} );
         # Response
@@ -44,10 +40,23 @@ sub new ($class,@args) {
             return;
         } 
         $self->log->debug("connection from ".$tx->remote_address. " for $ip");
-        $tx->res->code(200);
         $tx->res->headers->content_type('text/plain');
-        $tx->res->body(await $self->checkMkStatus($ip));
-        $tx->resume;
+        # Answer every request. An error goes into the status line, which
+        # the special agent shows in Checkmk when it gives up on the reply.
+        $self->checkMkStatus($ip)->then(sub ($status) {
+            $tx->res->code(200);
+            $tx->res->body($status);
+        }, sub ($err) {
+            my ($msg) = split /\n/, "$err";
+            $msg =~ s/[^\x20-\x7e]//g;
+            $msg = "Reading alarms from $ip failed: $msg";
+            $self->log->error($msg);
+            $tx->res->code(500);
+            $tx->res->message($msg);
+            $tx->res->body("$msg\n");
+        })->finally(sub {
+            $tx->resume;
+        });
     });
 
     # my $id = Mojo::IOLoop->server({port => $self->port} => 
@@ -69,8 +78,9 @@ sub start ($self) {
         my $snmpTrapOID = $trap->{varbindlist}[1]{value}{oid};
         my $srcAddress = $data->{srcAddress};
         my $community = $data->{payload}{community};
-        $self->log->debug("tarp $snmpTrapOID from $srcAddress");
-        $self->loadAlarms($srcAddress,$community);
+        $self->log->debug("trap $snmpTrapOID from $srcAddress");
+        # loadAlarms logs the error itself
+        $self->loadAlarms($srcAddress,$community)->catch(sub ($err) {});
     });
     $self->log->debug("trap listener ready");
 }
@@ -95,13 +105,22 @@ sub loadAlarms ($self,$srcAddress,$community) {
             $self->activeAlarmMap->{$srcAddress} = $aam;
         })
     )->catch(sub ($err) {
-        $self->log->error($err);
+        $self->log->error("loading alarms from $srcAddress: $err");
+        return Mojo::Promise->reject($err);
     });
 }
 
+has communityCacheFile => sub {
+    Mojo::File->new("/var/tmp/isam-contacts.$<.json");
+};
+
+has communityCacheData => sub ($self) {
+    eval { decode_json($self->communityCacheFile->slurp) } // {};
+};
+
 sub communityCache ($self,$srcAddress,$community=undef) {
-    state $backupFile = File->path("/var/tmp/isam-contacts.$<.json");
-    state $cache = eval { decode_json($backupFile->slurp);} // {};
+    my $backupFile = $self->communityCacheFile;
+    my $cache = $self->communityCacheData;
     if (not defined $community){
         return $cache->{community}{$srcAddress} 
             // $self->app->config->{community};

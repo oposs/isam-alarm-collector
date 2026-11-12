@@ -3,11 +3,13 @@ IsamAlarmCollector
 Version: #VERSION#
 Date: #DATE#
 
-The IsamAlarmCollector helps to make alarms from the ISAM GPON switches 
-available on check_mk.
+The IsamAlarmCollector helps to make alarms from the ISAM GPON switches
+available in Checkmk.
 
-It consists of a daemon which listens for traps and reads the alarms table from the ISAM device
-and a check_mk speical agent plus wato plugin plus check for integration into check_mk
+It is a daemon which listens for traps and reads the alarms table from the
+ISAM device. The Checkmk side is the
+[cmk-oposs_isam_alarm](https://github.com/oposs/cmk-oposs_isam_alarm) plugin,
+whose special agent fetches `{collector_url}/{host_ip}` from this daemon.
 
 It comes complete with a classic "configure - make - install" setup.
 
@@ -34,18 +36,22 @@ To install the application, just run
 make install
 ```
 
-The bin/isam-alarm-collector.pl script has two commands: `gettable` to read the alarm tables of the ISAM device and `collect` to start collecting alarms to provide input to the check_mk special agent.
+The bin/isam-alarm-collector.pl script has two commands: `gettable` to read the alarm tables of the ISAM device and `collect` to start collecting alarms to provide input to the Checkmk special agent.
 
 ```console
 ./isam-alarm-collector.pl gettable --community=x <host> asamActiveAlarmTable
 ```
 
 ```console
-./isam-alarm-collector.pl collect --trapPort=162 --listen=http://*:8833
+./isam-alarm-collector.pl collect --trapPort=162 --listen=http://*:6559
 ```
 
-All the things you need for check_mk are in the `share/check_mk` folder. You basically have to copy its content into the local tree of your check_mk site folder (
-`/opt/omd/sites/example/local/share/check_mk/`)
+Both values shown are the defaults.
+
+On the Checkmk site, install the
+[cmk-oposs_isam_alarm](https://github.com/oposs/cmk-oposs_isam_alarm) MKP and
+set the **Collector URL** in its rule to the address the collector listens on,
+for example `http://collector.example.com:6559`.
 
 Packaging
 ---------
@@ -53,13 +59,13 @@ Packaging
 Before releasing, make sure to update `CHANGES`, `VERSION` and run
 `./bootstrap`.
 
-You can also package the application as a nice tar.gz file, it uses carton to
-install dependent module. If you want to make sure that your project builds with perl
-5.22, make sure to set the `PERL` environment variable to a perl 5.22
-interpreter, make sure to delete any `PERL5LIB` environment variable, and run
-`make clean && make`. This will cause a `cpanfile-5.22.1.snapshot` file to be included
-with your tar ball, when building the app this snapshot will be used to make sure
-all the right versions of the dependent modules get installed.
+You can also package the application as a tar.gz file. It uses carton to
+install the dependent modules. To pin the module versions for a perl release,
+for example 5.30, set the `PERL` environment variable to a perl 5.30
+interpreter, delete any `PERL5LIB` environment variable, and run
+`make clean && make`. This writes `thirdparty/cpanfile-5.30.snapshot`, which
+goes into the tar ball; a build with that perl release installs the module
+versions it lists. The repository ships snapshots for perl 5.26 and 5.30.
 
 ```console
 make dist
