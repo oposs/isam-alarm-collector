@@ -15,7 +15,7 @@ has description => "ISAM Alarm Collector\n";
 has usage       => <<"EOF";
 usage: $0 collect [option]
 
-  --trapPort=3893
+  --trapPort=162
   --listen=http://*:6559
 
 EOF

@@ -8,10 +8,6 @@ use Mojo::JSON qw(decode_json encode_json);
 use Mojo::Util qw(dumper);
 use Mojo::File;
 
-has 'daemon' => sub {
-    die "daemon is not set yet";
-};
-
 has listen => 'http://*:6559';
 has 'tl';
 
@@ -82,7 +78,7 @@ sub start ($self) {
         my $snmpTrapOID = $trap->{varbindlist}[1]{value}{oid};
         my $srcAddress = $data->{srcAddress};
         my $community = $data->{payload}{community};
-        $self->log->debug("tarp $snmpTrapOID from $srcAddress");
+        $self->log->debug("trap $snmpTrapOID from $srcAddress");
         # loadAlarms logs the error itself
         $self->loadAlarms($srcAddress,$community)->catch(sub ($err) {});
     });

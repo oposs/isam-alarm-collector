@@ -59,13 +59,13 @@ Packaging
 Before releasing, make sure to update `CHANGES`, `VERSION` and run
 `./bootstrap`.
 
-You can also package the application as a nice tar.gz file, it uses carton to
-install dependent module. If you want to make sure that your project builds with perl
-5.22, make sure to set the `PERL` environment variable to a perl 5.22
-interpreter, make sure to delete any `PERL5LIB` environment variable, and run
-`make clean && make`. This will cause a `cpanfile-5.22.1.snapshot` file to be included
-with your tar ball, when building the app this snapshot will be used to make sure
-all the right versions of the dependent modules get installed.
+You can also package the application as a tar.gz file. It uses carton to
+install the dependent modules. To pin the module versions for a perl release,
+for example 5.30, set the `PERL` environment variable to a perl 5.30
+interpreter, delete any `PERL5LIB` environment variable, and run
+`make clean && make`. This writes `thirdparty/cpanfile-5.30.snapshot`, which
+goes into the tar ball; a build with that perl release installs the module
+versions it lists. The repository ships snapshots for perl 5.26 and 5.30.
 
 ```console
 make dist
