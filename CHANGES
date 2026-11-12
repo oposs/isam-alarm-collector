@@ -1,3 +1,11 @@
+ - When the collector could not read a device over SNMP, Checkmk showed
+   every alarm service of that device as OK with "No active alarms". The
+   collector now answers such a query with HTTP 500 and the reason in the
+   status line, for example `Reading alarms from 192.0.2.21 failed: No
+   response from remote host`, so the special agent of the host fails
+   visibly. Other errors during a query get the same answer, where before
+   the request stayed open until the special agent timed out.
+
  - The help text of `collect` gave `--listen=http://*:9983` as the address;
    the collector listens on port 6559 unless `--listen` says otherwise. The
    help text and the README now name port 6559.
