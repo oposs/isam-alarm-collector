@@ -1,3 +1,8 @@
+ - The collector delivered no alarms: each Checkmk query hung until the
+   special agent timed out, and each trap printed `Unhandled rejected
+   promise: Can't locate object method "path" via package "File"`. The
+   collector now stores the community a device used in its last trap.
+
  - When the collector could not read a device over SNMP, Checkmk showed
    every alarm service of that device as OK with "No active alarms". The
    collector now answers such a query with HTTP 500 and the reason in the
@@ -6,20 +11,15 @@
    visibly. Other errors during a query get the same answer, where before
    the request stayed open until the special agent timed out.
 
- - The help text of `collect` gave `--listen=http://*:9983` and
-   `--trapPort=3893`; the collector listens on port 6559 and receives traps
-   on port 162 unless told otherwise. The help text and the README now name
-   these defaults.
-
  - The old Checkmk integration in `share/check_mk` (special agent, check,
    man page and WATO rule for the Python 2 Checkmk versions) is no longer
    shipped. Use the cmk-oposs_isam_alarm plugin for Checkmk 2.3 instead; it
    reads the same `{collector_url}/{host_ip}` address from the collector.
 
- - The collector delivered no alarms: each Checkmk query hung until the
-   special agent timed out, and each trap printed `Unhandled rejected
-   promise: Can't locate object method "path" via package "File"`. The
-   collector now stores the community a device used in its last trap.
+ - The help text of `collect` gave `--listen=http://*:9983` and
+   `--trapPort=3893`; the collector listens on port 6559 and receives traps
+   on port 162 unless told otherwise. The help text and the README now name
+   these defaults.
 
  - The first line of an active alarm in the Checkmk output showed the time of
    an arbitrary occurrence of that alarm instead of the newest one.
