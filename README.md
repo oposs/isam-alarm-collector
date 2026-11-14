@@ -1,76 +1,67 @@
 IsamAlarmCollector
-===========
-Version: #VERSION#
-Date: #DATE#
+==================
 
-The IsamAlarmCollector helps to make alarms from the ISAM GPON switches
-available in Checkmk.
+[![CI](https://github.com/oposs/isam-alarm-collector/actions/workflows/ci.yml/badge.svg)](https://github.com/oposs/isam-alarm-collector/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/oposs/isam-alarm-collector)](https://github.com/oposs/isam-alarm-collector/releases/latest)
 
-It is a daemon which listens for traps and reads the alarms table from the
-ISAM device. The Checkmk side is the
-[cmk-oposs_isam_alarm](https://github.com/oposs/cmk-oposs_isam_alarm) plugin,
-whose special agent fetches `{collector_url}/{host_ip}` from this daemon.
+The IsamAlarmCollector makes the alarms of Nokia ISAM GPON switches available
+in Checkmk. It is a daemon that receives SNMP traps from the switches, reads
+their alarm tables, and answers the queries of the special agent of the
+[cmk-oposs_isam_alarm](https://github.com/oposs/cmk-oposs_isam_alarm) Checkmk
+plugin.
 
-It comes complete with a classic "configure - make - install" setup.
+The manual is in [docs/manual.md](docs/manual.md).
 
-Setup
------
-In your app source directory and start building.
+Install
+-------
+
+Download the source tarball of the
+[latest release](https://github.com/oposs/isam-alarm-collector/releases/latest),
+then build and install it:
 
 ```console
-./configure --prefix=$HOME/opt/isam-alarm-collector
+tar xf isam-alarm-collector-*.tar.gz
+cd isam-alarm-collector-*/
+./configure --prefix=/opt/isam-alarm-collector
 make
-```
-
-Configure will check if all requirements are met and give
-hints on how to fix the situation if something is missing.
-
-Any missing perl modules will be built.
-
-Installation
-------------
-
-To install the application, just run
-
-```console
 make install
 ```
 
-The bin/isam-alarm-collector.pl script has two commands: `gettable` to read the alarm tables of the ISAM device and `collect` to start collecting alarms to provide input to the Checkmk special agent.
+`configure` checks the requirements (Perl 5.22 or newer, a C compiler for the
+Perl modules that need one, curl or wget, openssl, GNU make) and says what is
+missing. `make` builds the Perl modules the program needs into `thirdparty/`.
+
+Edit `/opt/isam-alarm-collector/etc/isam-alarm-collector.cfg`; the manual
+describes its keys.
+
+Usage
+-----
+
+`collect` starts the collector. It receives traps on port 162 and answers
+Checkmk on port 6559 unless told otherwise:
 
 ```console
-./isam-alarm-collector.pl gettable --community=x <host> asamActiveAlarmTable
+./bin/isam-alarm-collector.pl collect --trapPort=162 --listen=http://*:6559
 ```
+
+`gettable` reads one alarm table of a switch:
 
 ```console
-./isam-alarm-collector.pl collect --trapPort=162 --listen=http://*:6559
+./bin/isam-alarm-collector.pl gettable --community=x <host> asamActiveAlarmTable
 ```
 
-Both values shown are the defaults.
+The Checkmk side is the cmk-oposs_isam_alarm plugin for Checkmk 2.3. It
+queries `{collector_url}/{host_ip}`.
 
-On the Checkmk site, install the
-[cmk-oposs_isam_alarm](https://github.com/oposs/cmk-oposs_isam_alarm) MKP and
-set the **Collector URL** in its rule to the address the collector listens on,
-for example `http://collector.example.com:6559`.
-
-Packaging
----------
-
-Before releasing, make sure to update `CHANGES`, `VERSION` and run
-`./bootstrap`.
-
-You can also package the application as a tar.gz file. It uses carton to
-install the dependent modules. To pin the module versions for a perl release,
-for example 5.30, set the `PERL` environment variable to a perl 5.30
-interpreter, delete any `PERL5LIB` environment variable, and run
-`make clean && make`. This writes `thirdparty/cpanfile-5.30.snapshot`, which
-goes into the tar ball; a build with that perl release installs the module
-versions it lists. The repository ships snapshots for perl 5.26 and 5.30.
+Development
+-----------
 
 ```console
-make dist
+./bootstrap
+./configure --prefix=$HOME/opt/isam-alarm-collector
+make
+make check
 ```
 
-Enjoy!
-
-Tobias Oetiker <tobi@oetiker.ch>
+Releases are made with the "Create release PR" workflow on GitHub; add each
+change to the `[Unreleased]` section of `CHANGES.md`.

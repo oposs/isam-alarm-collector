@@ -1,0 +1,19 @@
+{
+  "moving_major_tag": false,
+  "version_files": [
+    {
+      "path": "VERSION",
+      "pattern": "^[0-9][^\\n]*$",
+      "replacement": "$VERSION",
+      "verify": "^$VERSION$"
+    }
+  ],
+  "release_assets": [
+    "isam-alarm-collector-*.tar.gz"
+  ],
+  "exceptions": {
+    "linux-packages": "deferred by the owner: the Perl XS modules (EV, Net::SNMP::XS) need ri-release-distro-packages with a Containerfile; the release ships the source tarball for now",
+    "homebrew": "a trap collector daemon for Linux Checkmk servers; no piece builds a formula for an interpreted program yet",
+    "demo": "a recording needs a live ISAM switch sending SNMP traps"
+  }
+}

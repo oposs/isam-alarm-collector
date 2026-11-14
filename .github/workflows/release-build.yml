@@ -1,0 +1,25 @@
+name: Release build
+
+# Called by Create release PR on the release branch before the pull request
+# exists (D28). The release ships the `make dist` source tarball.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The version being released.
+        type: string
+        required: true
+      ref:
+        description: The release branch head to build.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  tarball:
+    uses: oposs/repo-infra/.github/workflows/ri-release-source-tarball.yml@v2
+    with:
+      version: ${{ inputs.version }}
+      ref: ${{ inputs.ref }}

@@ -39,3 +39,4 @@ nytprof.out
 frontend/node_modules/
 frontend/qx_packages/
 /configure
+man/
