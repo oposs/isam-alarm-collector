@@ -30,4 +30,4 @@ check-local:
 test: check
 
 MAN_NAME = isam-alarm-collector
-include build/man.mk
+-include $(top_srcdir)/build/man.mk
