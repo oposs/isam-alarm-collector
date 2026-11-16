@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   tarball:
-    uses: oposs/repo-infra/.github/workflows/ri-release-source-tarball.yml@v2
+    uses: oposs/repo-infra/.github/workflows/ri-release-source-tarball.yml@feat/autotools-prepare
     with:
       version: ${{ inputs.version }}
       ref: ${{ inputs.ref }}
