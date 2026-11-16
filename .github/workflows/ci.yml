@@ -21,13 +21,13 @@ permissions:
 jobs:
   perl:
     if: ${{ !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'github-actions[bot]') }}
-    uses: oposs/repo-infra/.github/workflows/ri-ci-perl-autotools.yml@feat/autotools-prepare
+    uses: oposs/repo-infra/.github/workflows/ri-ci-perl-autotools.yml@v2
     with:
       ref: ${{ inputs.ref }}
 
   man:
     if: ${{ !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'github-actions[bot]') }}
-    uses: oposs/repo-infra/.github/workflows/ri-ci-man.yml@feat/autotools-prepare
+    uses: oposs/repo-infra/.github/workflows/ri-ci-man.yml@v2
     with:
       ref: ${{ inputs.ref }}
 
