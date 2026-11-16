@@ -1,0 +1,52 @@
+name: CI (local)
+
+# isam-alarm-collector's own CI job, called from ci.yml. It builds the source
+# tarball the way ri-release-source-tarball does, installs it and starts the
+# program. The old unit-tests.yaml ran this as "Check Dist"; a tarball that
+# lacked a file the install needs passed `make check` in the source tree.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to check out; empty takes the commit that triggered the run.
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  dist-install:
+    name: Tarball installs and starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Install the autotools host toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake gettext
+
+      - run: ./bootstrap
+
+      - run: ./configure
+
+      - name: Build the distribution tarball
+        run: make dist
+
+      - name: Install the tarball and start the program
+        run: |
+          set -euo pipefail
+          version=$(cat VERSION)
+          mkdir -p "$RUNNER_TEMP/dist"
+          tar -xf "isam-alarm-collector-$version.tar.gz" -C "$RUNNER_TEMP/dist"
+          cd "$RUNNER_TEMP/dist/isam-alarm-collector-$version"
+          ./configure --prefix="$RUNNER_TEMP/install"
+          make
+          make install
+          test -f "$RUNNER_TEMP/install/etc/isam-alarm-collector.cfg"
+          "$RUNNER_TEMP/install/bin/isam-alarm-collector.pl" help collect

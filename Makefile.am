@@ -13,7 +13,7 @@ PM := $(shell find -L lib -name "*.pm")
 
 VENDOR_CACHE := $(shell find -L vendor -type f)
 
-EXTRA_DIST = VERSION cpanfile COPYRIGHT LICENSE CHANGES AUTHORS bootstrap $(PUB) $(wildcard t/*.t) $(BIN) $(POD) $(TEMPL) $(PERLTESTS) $(SHARE) $(VENDOR_CACHE)
+EXTRA_DIST = VERSION cpanfile COPYRIGHT LICENSE CHANGES.md AUTHORS bootstrap docs/manual.md build/man.mk build/man-deflist.lua $(PUB) $(wildcard t/*.t) $(BIN) $(POD) $(TEMPL) $(PERLTESTS) $(SHARE) $(VENDOR_CACHE)
 
 YEAR := $(shell date +%Y)
 DATE := $(shell date +%Y-%m-%d)
@@ -21,9 +21,13 @@ DATE := $(shell date +%Y-%m-%d)
 datadir = $(prefix)
 nobase_data_DATA = $(PUB) $(TEMPL) $(SHARE)
 
-README.md COPYRIGHT: VERSION
+COPYRIGHT: VERSION
 	$(PERL) -i -p -e 's/(#VERSION#|\d+\.\d+\.\d+[^.\s]*)/$(PACKAGE_VERSION)/g;s/(#YEAR#|20[1-9]\d)/$(YEAR)/g;s/(#DATE#|20[1-9]\d-[01]\d-[0-3]\d)/$(DATE)/g;' $@
 
-
-test:
+check-local:
 	prove -w
+
+test: check
+
+MAN_NAME = isam-alarm-collector
+include $(top_srcdir)/build/man.mk

@@ -1,7 +1,6 @@
 IsamAlarmCollector
-a cool web app with Mojolicious backend
+Collects the alarms of ISAM GPON switches for Checkmk.
 
-Copyright (c) 2020 Tobias Oetiker and the other people listed in the
-AUTHORS file.
+Copyright (c) 2020 OETIKER+PARTNER AG
 
-All rights reserved.
+Released under the MIT licence, see the LICENSE file.
