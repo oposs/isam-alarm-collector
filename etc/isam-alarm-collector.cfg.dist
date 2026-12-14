@@ -5,7 +5,8 @@
     secrets => ['change-me'],
     # SNMP community used for an ISAM that has not sent a trap yet.
     community => 'public',
-    # Alarms to leave out of the Checkmk output:
+    # Alarms to report to Checkmk, one service each; an alarm that is not
+    # listed is not reported, so an empty hash reports nothing:
     # { <alarm type id> => [ <alarm number>, ... ], ... }
     alarmFilter => {},
 }

@@ -97,7 +97,7 @@ else
 fi
 
 AC_ARG_ENABLE(pkgonly,
-        AC_HELP_STRING([--enable-pkgonly],
+        AS_HELP_STRING([--enable-pkgonly],
                         [Skip all checking]))
 AC_SUBST(enable_pkgonly)
 

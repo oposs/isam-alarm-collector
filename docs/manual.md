@@ -35,7 +35,7 @@ An example:
 }
 ```
 
-*make install* installs *etc/isam-alarm-collector.cfg* from *etc/isam-alarm-collector.cfg.dist* when the build tree has no such file.
+*make install* installs *etc/isam-alarm-collector.cfg.dist* and keeps an *etc/isam-alarm-collector.cfg* that is already installed. Where none is installed yet, it installs the one of the build tree, which the build copies from the *.dist* file when it is missing.
 
 # DESCRIPTION
 
