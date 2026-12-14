@@ -48,6 +48,16 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   these defaults.
 - The first line of an active alarm in the Checkmk output showed the time of
   an arbitrary occurrence of that alarm instead of the newest one.
+- `make install` replaced an installed `etc/isam-alarm-collector.cfg` with the
+  copy of the build tree, so local settings were lost on every upgrade. It now
+  keeps an installed file and installs `isam-alarm-collector.cfg.dist` next to
+  it.
+- The comment on `alarmFilter` in `etc/isam-alarm-collector.cfg.dist` said the
+  key lists the alarms to leave out. It lists the alarms to report; an empty
+  `alarmFilter` reports nothing to Checkmk.
+- A release changed the year in `COPYRIGHT` to the build year and dropped the
+  first year. The file now reads `2020-<build year>`.
+- `./bootstrap` warned that `AC_HELP_STRING` is obsolete.
 
 ## 0.3.6 - 2020-09-17
 ### New
