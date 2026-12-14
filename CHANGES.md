@@ -12,6 +12,15 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ## [Unreleased]
 
 ### New
+
+### Changed
+
+### Fixed
+
+## 0.4.0 - 2026-12-14
+
+### New
+
 - Each release is published on GitHub with its source tarball
   `isam-alarm-collector-<version>.tar.gz`.
 - The manual `docs/manual.md` describes the commands, their options, the keys
@@ -19,6 +28,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   builds the man page `isam-alarm-collector(8)` from it.
 
 ### Changed
+
 - On a fresh clone `make dist` and `make install` stopped with "No rule to
   make target 'isam-alarm-collector.cfg'". `make` now creates
   `etc/isam-alarm-collector.cfg` from `etc/isam-alarm-collector.cfg.dist` when
@@ -31,6 +41,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   reads the same `{collector_url}/{host_ip}` address from the collector.
 
 ### Fixed
+
 - The collector delivered no alarms: each Checkmk query hung until the
   special agent timed out, and each trap printed `Unhandled rejected
   promise: Can't locate object method "path" via package "File"`. The
