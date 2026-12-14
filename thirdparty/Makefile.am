@@ -26,7 +26,12 @@ bin/cpanm:
 	$(URL_CAT) https://cpanmin.us > bin/cpanm
 	$(AM_V_at)chmod 755 bin/cpanm
 
-$(CPANSNAPV): ../cpanfile
+# Order-only on bin/cpanm: the recipe runs it, and without the prerequisite
+# `make -j2` on a fresh clone started carton before cpanm was downloaded and
+# stopped with "Can't open perl script .../carton/bin/carton". Order-only, so a
+# newer bin/cpanm (for example from an unpacked tarball) does not trigger a
+# carton install.
+$(CPANSNAPV): ../cpanfile | bin/cpanm
 	$(AM_V_at)echo "** Installing Dependencies using Carton install"
 	$(AM_V_at)test -f $(CPANSNAPV) && cp $(CPANSNAPV) ../cpanfile.snapshot || true
 	test -x carton/bin/carton || $(PERL_ENV) $(PERL) bin/cpanm -q --notest --local-lib-contained $(THIRDPARTY_DIR)/carton Carton

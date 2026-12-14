@@ -58,6 +58,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - A release changed the year in `COPYRIGHT` to the build year and dropped the
   first year. The file now reads `2020-<build year>`.
 - `./bootstrap` warned that `AC_HELP_STRING` is obsolete.
+- `make -j2` on a fresh clone stopped with "Can't open perl script
+  .../thirdparty/carton/bin/carton". A parallel build now works.
 
 ## 0.3.6 - 2020-09-17
 ### New
