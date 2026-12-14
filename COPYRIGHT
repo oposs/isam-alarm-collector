@@ -1,6 +1,6 @@
 IsamAlarmCollector
 Collects the alarms of ISAM GPON switches for Checkmk.
 
-Copyright (c) 2020 OETIKER+PARTNER AG
+Copyright (c) 2020-2026 OETIKER+PARTNER AG
 
 Released under the MIT licence, see the LICENSE file.
